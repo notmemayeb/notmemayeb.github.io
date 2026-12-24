@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Fedor Kunin — Backend Engineer</title>
+<meta name="description" content="Backend engineer in Madrid. Node.js, TypeScript, Java, Docker, observability. Real-time data systems in production.">
+<link rel="preload" href="vendor/fonts/martian-mono.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="modulepreload" href="vendor/three.min.js">
+<style>
+  /* Self-hosted (latin subset, SIL OFL, licences in vendor/fonts/) so no visitor data goes to third parties */
+  @font-face { font-family: "Martian Mono"; src: url(vendor/fonts/martian-mono.woff2) format("woff2"); font-weight: 300 700; font-stretch: 75% 112.5%; font-display: swap; }
+  @font-face { font-family: "Instrument Sans"; src: url(vendor/fonts/instrument-sans.woff2) format("woff2"); font-weight: 400 700; font-display: swap; }
+  :root {
+    --bg: #071426; --panel: rgba(8, 24, 45, .80); --line: rgba(92, 200, 232, .18);
+    --text: #dce6f2; --muted: #9aaec6;
+    --node: #5cc8e8; --edge: #2e6f8e; --packet: #ffb547; --alert: #ffb547;
+    --g-good: #6ee7b7; --g-ok: #5cc8e8; --g-poor: #ffb547; --g-fail: #f2668b;
+    --display: "Martian Mono", ui-monospace, Menlo, monospace;
+    --body: "Instrument Sans", -apple-system, "Helvetica Neue", Arial, sans-serif;
+  }
+  * { box-sizing: border-box; }
+  html {
+    background: var(--bg);
+    background-image:
+      radial-gradient(ellipse 70% 55% at 78% 18%, rgba(46, 111, 142, .45), transparent 70%),
+      radial-gradient(ellipse 60% 50% at 12% 85%, rgba(20, 58, 102, .55), transparent 70%);
+    background-attachment: fixed;
+  }
+  body { margin: 0; font: 17px/1.6 var(--body); color: var(--text); }
+  a { color: var(--node); text-underline-offset: 3px; }
+  a:focus-visible { outline: 2px solid var(--packet); outline-offset: 3px; border-radius: 2px; }
+
+  #fleet { display: none; position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; }
+  html.fleet-on #fleet { display: block; }
+  #fleet-label {
+    position: fixed; z-index: 3; pointer-events: none; padding: 4px 9px; border-radius: 3px;
+    font: 12px/1.4 var(--display); color: var(--text); background: rgba(7, 20, 38, .92); border: 1px solid var(--line);
+  }
+  main { position: relative; z-index: 1; }
+  .wrap { max-width: 1180px; margin: 0 auto; padding: 0 32px; }
+  .col { max-width: 620px; }
+  .panel {
+    background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 28px 30px;
+    -webkit-backdrop-filter: blur(10px); backdrop-filter: blur(10px);
+  }
+
+  /* Hero: name set large, the fleet fills the right side */
+  .hero { min-height: 100svh; display: flex; align-items: center; padding: 64px 0 40px; }
+  .hero .wrap { width: 100%; }
+  .hero img { width: 84px; height: 84px; border-radius: 50%; object-fit: cover; border: 2px solid var(--node); display: block; margin-bottom: 28px; }
+  .hero h1 {
+    font: 500 clamp(44px, 7.4vw, 96px)/1 var(--display); font-stretch: 87.5%;
+    letter-spacing: -.035em; margin: 0;
+  }
+  .hero .role { font: 400 15px/1.5 var(--display); color: var(--node); margin: 18px 0 22px; }
+  .hero p { margin: 0 0 30px; max-width: 34em; }
+  .links { display: flex; flex-wrap: wrap; gap: 10px; }
+  .links a {
+    color: var(--text); text-decoration: none; border: 1px solid rgba(220, 230, 242, .35);
+    padding: 8px 16px; border-radius: 3px; font-size: 15px; background: rgba(7, 20, 38, .55);
+  }
+  .links a:hover { border-color: var(--node); }
+  .links a.primary { background: var(--text); color: var(--bg); border-color: var(--text); font-weight: 600; }
+
+  /* Stats strip */
+  #stats { padding: 0 0 12vh; }
+  .stats { display: grid; grid-template-columns: repeat(4, 1fr); padding: 0; }
+  .stats div { padding: 22px 24px; border-left: 1px solid var(--line); }
+  .stats div:first-child { border-left: 0; }
+  .stats b { display: block; font: 500 40px/1.1 var(--display); font-stretch: 87.5%; font-variant-numeric: tabular-nums; }
+  .stats span { font-size: 14px; color: var(--muted); }
+
+  /* Sections */
+  section { padding: 0 0 12vh; }
+  h2 { font: 500 28px/1.2 var(--display); font-stretch: 87.5%; letter-spacing: -.02em; margin: 0 0 10px; }
+  .note { color: var(--muted); font-size: 15.5px; margin: 0; }
+  .case { min-height: 100svh; display: flex; align-items: center; padding: 8vh 0; }
+  article h3 { font: 500 24px/1.25 var(--display); font-stretch: 87.5%; letter-spacing: -.015em; margin: 0 0 6px; }
+  .tags { color: var(--muted); font-size: 14px; margin-bottom: 18px; }
+  article h4 { font: 600 15px/1.4 var(--body); color: var(--node); margin: 18px 0 4px; }
+  article p { margin: 0 0 6px; }
+  article ul { margin: 4px 0 0; padding-left: 20px; }
+  article li { margin-bottom: 4px; }
+  .result { border-left: 2px solid var(--packet); background: rgba(255, 181, 71, .07); padding: 12px 16px; margin-top: 18px; font-size: 15.5px; }
+
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; margin-top: 20px; }
+  dl.skills { display: grid; grid-template-columns: 160px 1fr; gap: 8px 18px; margin: 16px 0 0; }
+  dl.skills dt { font: 500 14px/1.7 var(--display); color: var(--node); }
+  dl.skills dd { margin: 0; }
+  footer { color: var(--muted); font-size: 15px; margin-bottom: 48px; }
+
+  @media (max-width: 680px) {
+    .wrap { padding: 0 18px; }
+    .panel { padding: 22px 20px; }
+    html.fleet-on #fleet { opacity: .5; }
+    .hero { padding-top: 48px; }
+    .stats { grid-template-columns: 1fr 1fr; }
+    .stats div:nth-child(3) { border-left: 0; }
+    .stats div:nth-child(n+3) { border-top: 1px solid var(--line); }
+    .stats b { font-size: 32px; }
+    .case { min-height: 0; padding: 6vh 0; }
+    .grid { grid-template-columns: 1fr; }
+    dl.skills { grid-template-columns: 1fr; }
+    dl.skills dd { margin-bottom: 8px; }
+  }
+</style>
+<script type="importmap">
+{ "imports": { "three": "./vendor/three.min.js" } }
+</script>
+<script type="module" src="fleet.js"></script>
+</head>
+<body>
+<canvas id="fleet" aria-hidden="true"></canvas>
+<div id="fleet-label" aria-hidden="true" hidden></div>
+
+<main>
+<header class="hero" id="top" data-scene="hero">
+  <div class="wrap">
+    <div class="col">
+      <img src="photo.jpg" alt="Fedor Kunin">
+      <h1>Fedor Kunin</h1>
+      <div class="role">Backend Engineer · Node.js · TypeScript · Java</div>
+      <p>I build backend services in Node.js and TypeScript and run them in production, together with the Java integrations they serve, the fleet they run on and the monitoring that tells us when something breaks. Based in Madrid, authorized to work in Spain, available immediately.</p>
+      <div class="links">
+        <a class="primary" href="fedor-kunin-cv-en.pdf">CV (English)</a>
+        <a href="fedor-kunin-cv-es.pdf">CV (Español)</a>
+        <a href="https://github.com/notmemayeb">GitHub</a>
+        <a href="https://www.linkedin.com/in/fedor-kunin">LinkedIn</a>
+        <a href="mailto:notmemaybeatwork@gmail.com">Email</a>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div id="stats" data-scene="hero">
+  <div class="wrap">
+    <div class="stats panel">
+      <div><b data-count="155" data-suffix="+">155+</b><span>source integrations</span></div>
+      <div><b data-count="140" data-suffix="">140</b><span>containers in production</span></div>
+      <div><b data-count="12" data-suffix="">12</b><span>Linux servers</span></div>
+      <div><b data-count="4300" data-suffix="+">4,300+</b><span>proxies benchmarked per cycle</span></div>
+    </div>
+  </div>
+</div>
+
+<section>
+  <div class="wrap">
+    <div class="col panel">
+      <h2>Selected work</h2>
+      <p class="note">From my job at ARBROAST (2024 – present). The code is private, so these describe the problem, the design and the result.</p>
+    </div>
+
+    <div class="case" id="config-store" data-scene="config">
+      <article class="col panel">
+        <h3>Access-controlled config store</h3>
+        <div class="tags">Node.js · TypeScript · Fastify · MongoDB · Zod · Vitest · OpenAPI · React admin app</div>
+        <h4>Problem</h4>
+        <p>Configs, catalogs and CI files were spread across servers and scripts, with no single place to manage who could read or change them.</p>
+        <h4>What I built</h4>
+        <ul>
+          <li>A key-value store shaped like a file tree: the key is a path, the value is a file (JSON, text or a small image).</li>
+          <li>The service holds no credentials. An SSO gateway identifies each caller, and path-based rules decide what team members, customers and services (Jenkins, n8n) may read or write.</li>
+          <li>Batch reads and writes, ZIP export of whole folders, rate limiting and an audit log.</li>
+          <li>Webhooks on changes, an admin app for files, rules and webhooks, Swagger docs for the API and a Vitest test suite.</li>
+        </ul>
+        <div class="result">One service, one container, used by people, customer apps and CI alike, and one place to audit access.</div>
+      </article>
+    </div>
+
+    <div class="case" id="proxy-pool" data-scene="proxy">
+      <article class="col panel">
+        <h3>Proxy pool service</h3>
+        <div class="tags">Node.js · TypeScript · Express · MongoDB · React · Loki · Grafana · co-developed with one other engineer</div>
+        <h4>Problem</h4>
+        <p>A fleet of data collectors depends on thousands of proxies from several providers, and their quality changes all the time. A slow or dead proxy doesn't fail loudly: it causes gaps in the data that nobody notices until later.</p>
+        <h4>What we built</h4>
+        <ul>
+          <li>A benchmark cycle that tests every proxy for latency, throughput and exit country, then gives it a score and a grade (good, acceptable, poor, failed).</li>
+          <li>Automatic exclusion after repeated failures, and recovery checks to bring proxies back.</li>
+          <li>One API for consumers: ask for a country and get the best servable proxies, best first.</li>
+          <li>Every cycle's results go to Loki, so Grafana shows trends per provider, country and proxy type.</li>
+          <li>A React admin app for the pool, and a Chrome and Firefox extension I built so the support team can use the pool through SSO, with per-site rules and automatic failover.</li>
+        </ul>
+        <div class="result">The whole pool of 4,300+ proxies is benchmarked in about 3 minutes, around 6 times a day. 96% of the pool stays graded good or acceptable, and proxies that exit from the wrong country are flagged on every cycle.</div>
+      </article>
+    </div>
+
+    <div class="case" id="observability" data-scene="observe">
+      <article class="col panel">
+        <h3>Fleet operations and observability</h3>
+        <div class="tags">Docker · Linux · Grafana · Loki · Prometheus · n8n · Jenkins</div>
+        <h4>Problem</h4>
+        <p>A collector that silently stops is worse than one that crashes. With dozens of live sources on a dozen servers, we needed to know within minutes when anything went quiet.</p>
+        <h4>What I built</h4>
+        <ul>
+          <li>Logs split by domain (fleet, collectors, services, tests) in Loki, with Grafana dashboards for each.</li>
+          <li>Heartbeat monitoring per container, and alerts routed through n8n.</li>
+          <li>A scenario-based test framework in Java (JUnit 5) that validates every pull request in CI and publishes Allure reports.</li>
+          <li>Shared Maven builds and Jenkins pipelines written as code.</li>
+        </ul>
+        <div class="result">140 containers across 12 servers, with 85 sources live at any time, deployed, scaled and monitored by a small team.</div>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="projects" data-scene="overview">
+  <div class="wrap">
+    <h2 class="col panel">Other projects</h2>
+    <div class="grid">
+      <article class="panel">
+        <h3>callesVivas</h3>
+        <div class="tags">Next.js · tRPC · PostgreSQL · Prisma · Mapbox GL · 2026</div>
+        <p>University project. Residents report neighbourhood issues on a map, the community votes and journalists follow up. Four user roles and a tracked incident lifecycle. Deployed on DigitalOcean, now archived.</p>
+        <p><a href="https://github.com/notmemayeb/callesVivas">Code on GitHub →</a></p>
+      </article>
+      <article class="panel">
+        <h3>APPtonomia Sirio</h3>
+        <div class="tags">Python · Django · REST API · 2023 – 2024</div>
+        <p>Mobile app built with UPM and a non-profit organisation. Teachers of pupils with special educational needs use it to create and manage each pupil's tasks and plans. I built the backend.</p>
+      </article>
+    </div>
+  </div>
+</section>
+
+<section id="skills" data-scene="overview">
+  <div class="wrap">
+    <div class="panel">
+      <h2>Skills</h2>
+      <dl class="skills">
+        <dt>Languages</dt><dd>TypeScript, JavaScript, Java, Python, SQL</dd>
+        <dt>Node.js</dt><dd>Fastify, Express, Zod, Vitest, REST, OpenAPI, WebSockets</dd>
+        <dt>Java &amp; Python</dt><dd>Maven, JUnit 5, Playwright, Django</dd>
+        <dt>Data</dt><dd>MongoDB, PostgreSQL, Redis</dd>
+        <dt>Infrastructure</dt><dd>Docker, Linux, Nginx, Jenkins, Git</dd>
+        <dt>Observability</dt><dd>Grafana, Loki, Prometheus</dd>
+        <dt>Frontend</dt><dd>React, Next.js, Vite, Tailwind CSS</dd>
+        <dt>Spoken</dt><dd>Spanish (native), Russian (native), English (fluent)</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<div class="wrap">
+  <footer class="panel">
+    Information Systems Engineering, Universidad Politécnica de Madrid (2022 – present).<br>
+    <a href="mailto:notmemaybeatwork@gmail.com">notmemaybeatwork@gmail.com</a> · <a href="https://www.linkedin.com/in/fedor-kunin">LinkedIn</a> · <a href="https://github.com/notmemayeb">GitHub</a>
+  </footer>
+</div>
+</main>
+</body>
+</html>
